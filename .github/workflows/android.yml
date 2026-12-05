@@ -1,5 +1,5 @@
 
-name: Build KA File Manager
+name: Build KA Files by Keysha Aulia
 
 on:
   push:
@@ -14,14 +14,16 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -31,24 +33,24 @@ jobs:
         with:
           gradle-version: '8.13'
 
-            - name: Build debug APK
+      - name: Build debug APK
         working-directory: KA-File-Manager
         run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Rename APK
-        run: cp KA-File-Manager/app/build/outputs/apk/debug/app-debug.apk KA-File-Manager.apk
+        run: cp KA-File-Manager/app/build/outputs/apk/debug/app-debug.apk KA-Files-by-Keysha-Aulia.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: KA-Files-by-Keysha-Aulia
-          path: KA-File-Manager.apk
+          path: KA-Files-by-Keysha-Aulia.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: KA-File-Manager.apk
-          name: KA File Manager ${{ github.ref_name }}
+          files: KA-Files-by-Keysha-Aulia.apk
+          name: KA Files by Keysha Aulia ${{ github.ref_name }}
           generate_release_notes: true
