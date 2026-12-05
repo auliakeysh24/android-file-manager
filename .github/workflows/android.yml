@@ -72,10 +72,13 @@ jobs:
           path: KA-Files-by-Keysha-Aulia.apk
           if-no-files-found: error
 
+      
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ github.run_number }}
+          name: KA Files by Keysha Aulia v${{ github.run_number }}
           files: KA-Files-by-Keysha-Aulia.apk
-          name: KA Files by Keysha Aulia ${{ github.ref_name }}
           generate_release_notes: true
+          make_latest: true
+
