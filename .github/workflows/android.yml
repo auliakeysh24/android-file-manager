@@ -14,7 +14,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     permissions:
       contents: write
 
@@ -33,12 +32,38 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Extract project ZIP
+        run: |
+          ZIP_FILE=$(find android -maxdepth 1 -type f -name '*.zip' | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ZIP tidak ditemukan di folder android/"
+            exit 1
+          fi
+          mkdir -p extracted
+          unzip -q "$ZIP_FILE" -d extracted
+
+      - name: Locate Gradle project
+        run: |
+          SETTINGS=$(find extracted -name settings.gradle.kts -type f | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "settings.gradle.kts tidak ditemukan"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Proyek ditemukan di: $PROJECT_DIR"
+
       - name: Build debug APK
-        working-directory: KA-File-Manager
-        run: gradle --no-daemon --stacktrace assembleDebug
+        run: gradle --no-daemon --stacktrace -p "$PROJECT_DIR" assembleDebug
 
       - name: Rename APK
-        run: cp KA-File-Manager/app/build/outputs/apk/debug/app-debug.apk KA-Files-by-Keysha-Aulia.apk
+        run: |
+          APK=$(find extracted -path '*/build/outputs/apk/debug/*.apk' -type f | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "APK hasil build tidak ditemukan"
+            exit 1
+          fi
+          cp "$APK" KA-Files-by-Keysha-Aulia.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
